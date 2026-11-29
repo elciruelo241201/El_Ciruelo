@@ -183,6 +183,63 @@ button.secondary{
 .svbig input{width:120px;border:0;border-bottom:3px solid var(--agua);background:transparent;font-family:'Baloo 2',sans-serif;font-size:40px;font-weight:800;color:var(--ink);text-align:center;padding:0;border-radius:0;}
 .svquick{display:flex;gap:8px;justify-content:center;margin-bottom:14px;}
 .svquick span{background:var(--cream);border:2px solid var(--line);border-radius:99px;padding:5px 13px;font-weight:800;font-size:13px;color:var(--ink-soft);cursor:pointer;}
+.cxHero{border-radius:20px;padding:16px;color:#fff;background:linear-gradient(135deg,#0EA5B7,#06647A);box-shadow:0 6px 16px rgba(6,100,122,.25);margin-bottom:12px;}
+.cxHero small{display:block;font-weight:800;opacity:.92;font-size:12px;}
+.cxHero .big{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:40px;line-height:1.05;}
+.cxHero .sp{display:flex;height:12px;border-radius:8px;overflow:hidden;background:rgba(255,255,255,.28);margin:10px 0 6px;}
+.cxHero .sp i{display:block;background:#FFC53D;}
+.cxHero .lg2{display:flex;justify-content:space-between;font-size:12px;font-weight:800;}
+.cxHero.neg{background:linear-gradient(135deg,#E26A6A,#B02A2A);}
+.cxSeg{display:flex;background:#E8F3F5;border-radius:12px;padding:3px;margin:0 0 12px;}
+.cxSeg div{flex:1;text-align:center;padding:9px 4px;border-radius:9px;font-weight:800;font-size:13px;color:var(--ink-soft);cursor:pointer;}
+.cxSeg div.sel{background:#fff;color:var(--agua-dark);box-shadow:0 2px 6px rgba(0,0,0,.1);}
+.cxCaja{background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px;position:relative;overflow:hidden;}
+.cxCaja:before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;background:var(--agua);}
+.cxCaja.b:before{background:#7B4FB3;}.cxCaja.a:before{background:#D9A400;}
+.cxCaja .top{display:flex;justify-content:space-between;align-items:center;margin-left:4px;}
+.cxCaja .top b{font-family:'Baloo 2',sans-serif;font-size:16px;color:var(--ink);}
+.cxCaja .top em{font-style:normal;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:24px;color:#1E8E4E;}
+.cxCaja .ln{display:flex;gap:6px;margin:6px 0 0 4px;flex-wrap:wrap;}
+.cxCaja .ln span{background:var(--cream);border-radius:99px;padding:3px 10px;font-weight:800;font-size:12px;color:var(--ink-soft);}
+.cxCaja .ln span.r{background:#FDE3E3;color:#C01E1E;}
+.cxCaja .pie{display:flex;justify-content:space-between;margin:8px 0 0 4px;padding-top:6px;border-top:1px dashed var(--line);font-weight:800;font-size:13px;}
+.cxCaja .pie.neu{color:var(--ink-soft);font-size:12px;}
+.cxTot{border-radius:16px;padding:12px 14px;background:#E4F8EC;border:2px solid #BEE8CF;display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.cxTot.neg{background:#FDE3E3;border-color:#F3C2C2;}
+.cxTot b{font-family:'Baloo 2',sans-serif;font-size:15px;line-height:1.15;}
+.cxTot b small{display:block;font-family:'Nunito',sans-serif;font-weight:700;font-size:11px;color:var(--ink-soft);}
+.cxTot em{font-style:normal;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:26px;color:#1E8E4E;}
+.cxTot.neg em{color:#C01E1E;}
+.cxEmp{background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px;}
+.cxEmp .t{display:flex;justify-content:space-between;align-items:center;}
+.cxEmp .t b{font-family:'Baloo 2',sans-serif;font-size:17px;}
+.cxEmp .t em{font-style:normal;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:22px;color:#C01E1E;}
+.cxDays{display:flex;gap:6px;margin-top:8px;}
+.cxDays span{flex:1;text-align:center;border-radius:9px;padding:5px 0;font-size:11px;font-weight:800;background:#EEF3F4;color:#9AB;}
+.cxDays span.on{background:var(--agua);color:#fff;}
+.cxEmp small{display:block;margin-top:6px;font-size:11.5px;font-weight:700;color:var(--ink-soft);}
+.cxWa{display:block;width:100%;margin:0;border:0;border-radius:14px;background:#25D366;color:#fff;font-family:'Nunito',sans-serif;font-weight:800;font-size:15px;padding:13px;box-shadow:0 4px 0 #168a44;cursor:pointer;}
+.cxPer{display:flex;align-items:center;gap:8px;margin:10px 0;}
+.cxPer .ar{width:40px;height:40px;margin:0;padding:0;border-radius:12px;background:#fff;border:2px solid var(--line);font-weight:800;font-size:20px;color:var(--agua-dark);cursor:pointer;flex:0 0 auto;}
+.cxPer .mid{flex:1;text-align:center;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:17px;color:var(--ink);line-height:1.1;}
+.cxPer .mid small{display:block;font-family:'Nunito',sans-serif;font-size:11px;color:var(--ink-soft);font-weight:700;margin-top:2px;}
+#histCajaChips{display:flex;gap:6px;flex-wrap:nowrap;}
+#histCajaChips .chip{flex:1;text-align:center;padding:9px 2px;border-radius:12px;font-size:12.5px;}
+#histCajaChips .chip.sel{color:#fff;background:var(--agua);border-color:var(--agua);}
+#histCajaChips .chip.sel[data-v="Bebidas"]{background:#7B4FB3;border-color:#7B4FB3;}
+#histCajaChips .chip.sel[data-v="Aromatizantes"]{background:#D9A400;border-color:#D9A400;}
+#histChips{display:flex;gap:6px;flex-wrap:wrap;}
+#histChips .chip.sel{background:var(--ink);border-color:var(--ink);color:#fff;}
+.cxSay{background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px 14px;font-size:14px;font-weight:700;line-height:1.45;margin-bottom:10px;}
+.cxSay b{color:#1E8E4E;}.cxSay i{font-style:normal;color:#C01E1E;font-weight:800;}
+.cxMm{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;}
+.cxMm div{border-radius:14px;padding:9px 10px;font-weight:800;font-size:12px;color:var(--ink-soft);}
+.cxMm div b{display:block;font-family:'Baloo 2',sans-serif;font-size:17px;color:var(--ink);line-height:1.1;}
+.cxMm .g{background:#E4F8EC;}.cxMm .r{background:#FDE3E3;}
+.cxMore{border:2px dashed var(--agua);border-radius:14px;padding:11px;text-align:center;font-weight:800;color:var(--agua-dark);font-size:13.5px;margin:4px 0 12px;cursor:pointer;background:transparent;width:100%;font-family:'Nunito',sans-serif;}
+.cxGc{margin:10px 0;}.cxGc .r1{display:flex;justify-content:space-between;font-weight:800;font-size:13px;gap:8px;}
+.cxGc .bar{height:10px;border-radius:6px;background:#E6F0F2;margin-top:4px;overflow:hidden;}.cxGc .bar i{display:block;height:100%;border-radius:6px;background:#E26A6A;}
+.cxGc.c1 .bar i{background:#eb6834;}.cxGc.c2 .bar i{background:#0E7C8A;}.cxGc.c3 .bar i{background:#7B4FB3;}.cxGc.c4 .bar i{background:#D9A400;}.cxGc.c5 .bar i{background:#9AA7AB;}
 .cat-row .save{width:34px;height:34px;border-radius:9px;border:none;background:var(--agua);color:#fff;font-weight:800;cursor:pointer;flex:0 0 auto;}
 .cat-group{font-size:11.5px; font-weight:800; text-transform:uppercase; letter-spacing:0.5px; color:var(--ink-soft); margin:14px 0 2px;}
 .cat-group:first-child{margin-top:0;}
@@ -838,17 +895,17 @@ details.card[open] summary{margin-bottom:10px;}
     <div class="solo-admin" id="histWrap">
       <div class="card">
         <h3>📈 Históricos</h3>
-        <label style="margin-top:0;">Caja</label>
         <div class="chips" id="histCajaChips">
           <div class="chip sel" data-v="Autolavado">🧽 Autolavado</div>
           <div class="chip" data-v="Bebidas">🍺 Bebidas</div>
           <div class="chip" data-v="Aromatizantes">🌸 Aromatizantes</div>
         </div>
-        <label>Periodo</label>
+        <div class="cxPer"><button type="button" class="ar" id="histPrev" onclick="histMover(1)">‹</button><div class="mid" id="histRangoTxt"></div><button type="button" class="ar" id="histNext" onclick="histMover(-1)">›</button></div>
         <div class="chips" id="histChips">
-          <div class="chip sel" data-v="sem">Semana actual</div>
-          <div class="chip" data-v="mes">Mes actual</div>
-          <div class="chip" data-v="abierta">Fecha abierta</div>
+          <div class="chip sel" data-v="sem">Semana</div>
+          <div class="chip" data-v="mes">Mes</div>
+          <div class="chip" data-v="anio">Año</div>
+          <div class="chip" data-v="abierta">📅 Fechas</div>
         </div>
         <div id="histAbierta" style="display:none;">
           <div class="row2">
@@ -857,38 +914,45 @@ details.card[open] summary{margin-bottom:10px;}
           </div>
           <button class="secondary" onclick="loadHistoricos()">Ver histórico</button>
         </div>
-        <div class="hint" id="histRangoTxt" style="margin-top:8px;"></div>
-        <div class="kpis" id="histKpis"></div>
+        <div id="histHero" style="margin-top:12px;"></div>
+        <div class="kpis" id="histKpis" style="margin-top:0;"></div>
       </div>
       <div id="histCharts">
-        <div class="card hist-auto"><h3>💵 Ingresos vs gastos</h3><div class="hint" id="histSub1"></div><div class="legend" id="leg1"></div><div id="ch1" class="chart"></div></div>
+        <div class="cxSay hist-auto" id="histFrase"></div>
+        <div class="cxMm hist-auto" id="histMM"></div>
+        <div class="card hist-auto"><h3>📊 Utilidad por día</h3><div class="hint" id="histSubUt" style="margin-top:0;">Verde = ganancia · Rojo = pérdida</div><div id="ch2" class="chart"></div></div>
+        <div class="card hist-auto"><h3>💸 ¿En qué se va el dinero?</h3><div id="histDinero"></div></div>
         <div class="card hist-auto"><h3>🧾 Detalle de gastos</h3><div class="hint">Lo que registras con "+ Guardar gasto" en el periodo elegido (los sueldos van aparte, por asistencia). Toca ✏️ para corregir o eliminar un gasto.</div><div id="histGastos"></div></div>
-        <div class="card hist-auto"><h3>📊 Utilidad</h3><div class="hint">Verde = ganancia · Rojo = pérdida</div><div id="ch2" class="chart"></div><div id="histExtremos" class="hint" style="margin-top:6px;"></div></div>
+        <button type="button" class="cxMore hist-auto" id="btnHistMas" onclick="histVerMas()">▼ Ver más gráficas (vs periodo anterior, servicios realizados, tabla)</button>
+        <div id="histMas" style="display:none;">
+        <div class="card hist-auto"><h3>💵 Ingresos vs gastos</h3><div class="hint" id="histSub1"></div><div class="legend" id="leg1"></div><div id="ch1" class="chart"></div></div>
         <div class="card hist-auto"><h3>⚖️ Contra el periodo anterior</h3><div class="hint" id="histSub3"></div><div class="legend" id="leg3"></div><div id="ch3" class="chart"></div></div>
         <div class="card hist-auto"><h3>🧽 Servicios realizados</h3><div class="legend" id="leg4"></div><div id="ch4" class="chart"></div></div>
+        <div class="card hist-auto">
+          <button class="secondary" onclick="toggleHistTabla()" id="btnHistTabla" style="margin-top:0;">Ver tabla de datos</button>
+          <div id="histTabla" style="display:none; overflow-x:auto; margin-top:10px;"></div>
+        </div>
+        </div>
                 <div class="card hist-prod" style="display:none;"><h3 id="histProdT1">💵 Ventas vs compras</h3><div class="hint" id="histProdSub"></div><div class="legend" id="leg5"></div><div id="ch5" class="chart"></div></div>
         <div class="card hist-prod" style="display:none;"><h3>🗃️ Resumen de la caja</h3><div id="histProdCajas"></div></div>
         <div class="card hist-prod" style="display:none;"><h3>⚖️ Contra el periodo anterior</h3><div class="legend" id="leg6"></div><div id="ch6" class="chart"></div></div>
         <div class="card hist-prod" style="display:none;"><h3>📦 Productos vendidos</h3><div id="histProdDetalle"></div></div>
         <div class="card hist-prod" style="display:none;"><h3>📥 Compras de productos</h3><div id="histProdCompras"></div></div>
-        <div class="card hist-auto">
-          <button class="secondary" onclick="toggleHistTabla()" id="btnHistTabla" style="margin-top:0;">Ver tabla de datos</button>
-          <div id="histTabla" style="display:none; overflow-x:auto; margin-top:10px;"></div>
-        </div>
       </div>
     </div>
     <div class="card">
       <h3>📅 Corte semanal</h3>
-      <div class="hint" id="corteSemanaTxt" style="margin-bottom:6px;"></div>
+      <div class="hint" id="corteSemanaTxt" style="display:none;"></div>
       <div class="solo-admin"><label>Lunes de la semana</label>
       <input id="corteLunes" type="date"></div>
 <div id="corteCajas" style="margin-top:6px;"></div>
     </div>
     <div class="card">
       <h3>💰 Nómina del corte</h3>
-      <div class="hint">Días trabajados × sueldo diario (pestaña Personal), para lo que se debe pagar en este corte.</div>
+      <div class="hint" id="nominaHint">Días trabajados × sueldo diario (pestaña Personal).</div>
       <div id="nominaLista" style="margin-top:8px;"><div class="empty">Cargando…</div></div>
     </div>
+    <button type="button" class="cxWa" onclick="enviarCorteWa()">💬 Enviar corte por WhatsApp</button>
   </div>
 </div>
 
@@ -1497,7 +1561,7 @@ function demoGet(action, params) {
         if (d1 && f > d1) return false;
         return true;
       }).length;
-      return { empleado: p.empleado, dias, sueldoDiario: p.sueldoDiario, total: dias * p.sueldoDiario };
+      return { empleado: p.empleado, dias, sueldoDiario: p.sueldoDiario, total: dias * p.sueldoDiario, fechas: asis.filter((a) => a["Empleado"] === p.empleado && a["Asistió (Sí/No)"] === "Sí" && (!d0 || new Date(a["Fecha"]) >= d0) && (!d1 || new Date(a["Fecha"]) <= d1)).map((a) => isoDate(new Date(a["Fecha"]))) };
     });
     return { nomina: out };
   }
@@ -3773,21 +3837,39 @@ const dTxt = (d) => d.getDate() + " " + MESES[d.getMonth()];
 let histDatos = null;
 setupChips("histCajaChips", () => loadHistoricos());
 setupChips("histChips", (v) => {
+  histOff = 0;
   document.getElementById("histAbierta").style.display = v === "abierta" ? "block" : "none";
   if (v !== "abierta") loadHistoricos();
 });
+let histOff = 0;
+function histMover(d) {
+  if (chipVal("histChips") === "abierta") return;
+  histOff = Math.max(0, histOff + d);
+  loadHistoricos();
+}
+function histVerMas() {
+  const m = document.getElementById("histMas"), b = document.getElementById("btnHistMas");
+  const abre = m.style.display === "none";
+  m.style.display = abre ? "block" : "none";
+  b.textContent = abre ? "▲ Ocultar gráficas adicionales" : "▼ Ver más gráficas (vs periodo anterior, servicios realizados, tabla)";
+}
 function histRangos() {
   const modo = chipVal("histChips");
   const hoy = /* @__PURE__ */ new Date();
   hoy.setHours(0, 0, 0, 0);
+  const off = modo === "abierta" ? 0 : histOff;
   let a, b;
   if (modo === "sem") {
     a = mondayOfThisWeek();
+    a.setDate(a.getDate() - 7 * off);
     a.setHours(0, 0, 0, 0);
-    b = hoy;
+    b = off === 0 ? hoy : new Date(a.getFullYear(), a.getMonth(), a.getDate() + 6);
   } else if (modo === "mes") {
-    a = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
-    b = hoy;
+    a = new Date(hoy.getFullYear(), hoy.getMonth() - off, 1);
+    b = off === 0 ? hoy : new Date(a.getFullYear(), a.getMonth() + 1, 0);
+  } else if (modo === "anio") {
+    a = new Date(hoy.getFullYear() - off, 0, 1);
+    b = off === 0 ? hoy : new Date(a.getFullYear(), 11, 31);
   } else {
     const dv = document.getElementById("histDesde").value, hv = document.getElementById("histHasta").value;
     if (!dv || !hv) return null;
@@ -3804,13 +3886,19 @@ function histRangos() {
     pb = new Date(pa);
     pb.setDate(pb.getDate() + n - 1);
     if (pb > finMes) pb = finMes;
+  } else if (modo === "anio") {
+    pa = new Date(a.getFullYear() - 1, 0, 1);
+    const finAnio = new Date(a.getFullYear() - 1, 11, 31);
+    pb = new Date(pa);
+    pb.setDate(pb.getDate() + n - 1);
+    if (pb > finAnio) pb = finAnio;
   } else {
     pb = new Date(a);
     pb.setDate(pb.getDate() - 1);
     pa = new Date(pb);
     pa.setDate(pa.getDate() - (n - 1));
   }
-  return { modo, a, b, pa, pb, n };
+  return { modo, a, b, pa, pb, n, off };
 }
 function tot(dias) {
   const t = { ingresos: 0, gastos: 0, sueldos: 0, otros: 0, utilidad: 0, lavadas: 0, extras: 0, cortesias: 0 };
@@ -3827,6 +3915,18 @@ function tot(dias) {
   return t;
 }
 function buckets(dias) {
+  if (dias.length > 100) {
+    const mm = [], idx = {};
+    dias.forEach((d) => {
+      const k = d.fecha.substring(0, 7);
+      if (!(k in idx)) {
+        idx[k] = mm.length;
+        mm.push({ label: MESES[Number(k.substring(5, 7)) - 1], dias: [] });
+      }
+      mm[idx[k]].dias.push(d);
+    });
+    return mm;
+  }
   if (dias.length <= 14) return dias.map((d) => {
     const f = dFrom(d.fecha);
     return { label: DIAS_S[f.getDay()] + " " + f.getDate(), dias: [d] };
@@ -3844,6 +3944,7 @@ async function loadHistoricos() {
   const charts = document.getElementById("histCharts"), kp = document.getElementById("histKpis");
   if (!r) {
     txt.textContent = "Elige las fechas desde / hasta.";
+    document.getElementById("histHero").innerHTML = "";
     charts.style.display = "none";
     kp.innerHTML = "";
     return;
@@ -3867,8 +3968,14 @@ async function loadHistoricos() {
   const dias = A.dias || [], prev = P.dias || [];
   histDatos = { dias, prev, r };
   const T = tot(dias), Tp = tot(prev);
-  const nomPeriodo = r.modo === "sem" ? "semana anterior" : r.modo === "mes" ? "mes anterior" : "periodo anterior";
-  txt.textContent = "".concat(dTxt(r.a), " al ").concat(dTxt(r.b), " (").concat(r.n, " día").concat(r.n > 1 ? "s" : "", ") · comparado con ").concat(dTxt(r.pa), " al ").concat(dTxt(r.pb));
+  const nomPeriodo = r.modo === "sem" ? "semana anterior" : r.modo === "mes" ? "mes anterior" : r.modo === "anio" ? "año anterior" : "periodo anterior";
+  const NM = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+  const main = r.modo === "anio" ? "Año " + r.a.getFullYear() : r.modo === "mes" ? NM[r.a.getMonth()] + " " + r.a.getFullYear() : dTxt(r.a) + " – " + dTxt(r.b);
+  const etq = { sem: "Semana", mes: "Mes", anio: "Año", abierta: "Periodo" }[r.modo] + (r.off === 0 && r.modo !== "abierta" ? " actual" : "");
+  txt.innerHTML = '<div>' + main + '</div><small>' + etq + " · vs " + dTxt(r.pa) + " – " + dTxt(r.pb) + "</small>";
+  const abierta = r.modo === "abierta";
+  document.getElementById("histPrev").style.visibility = abierta ? "hidden" : "visible";
+  document.getElementById("histNext").style.visibility = abierta || r.off === 0 ? "hidden" : "visible";
   const delta = (act, ant, subeEsBueno) => {
     if (!ant) return '<div class="d neutro">'.concat(act ? "sin dato previo" : "—", "</div>");
     const pct = Math.round((act - ant) / Math.abs(ant) * 100);
@@ -3882,25 +3989,17 @@ async function loadHistoricos() {
   const caja = chipVal("histCajaChips") || "Autolavado";
   document.querySelectorAll(".hist-auto").forEach((e) => e.style.display = caja === "Autolavado" ? "" : "none");
   document.querySelectorAll(".hist-prod").forEach((e) => e.style.display = caja !== "Autolavado" ? "" : "none");
+  if (caja !== "Autolavado") document.getElementById("histHero").innerHTML = "";
   if (caja !== "Autolavado") {
     renderHistProductos(caja, MA, MP, B, por_(dias), nomPeriodo);
     return;
   }
-  const por = dias.length > 14 ? "por semana" : "por día";
+  const por = por_(dias);
   document.getElementById("histSub1").textContent = "Lo que entró y lo que salió, ".concat(por);
   document.getElementById("leg1").innerHTML = leyenda([["Ingresos", C_ING], ["Gastos (incl. sueldos)", C_GAS]]);
   barChart("ch1", { grupos: B.map((b) => ({ label: b.label, vals: [sum(b.dias, "ingresos"), sum(b.dias, "gastos")] })), series: [{ n: "Ingresos", c: C_ING }, { n: "Gastos", c: C_GAS }], valores: B.length <= 7 });
   barChart("ch2", { grupos: B.map((b) => ({ label: b.label, vals: [sum(b.dias, "ingresos") - sum(b.dias, "gastos")] })), series: [{ n: "Utilidad", c: C_ING, neg: C_GAS }], valores: B.length <= 7 });
-  const conDatos = dias.filter((d) => d.ingresos || d.gastos);
-  const ex = document.getElementById("histExtremos");
-  if (conDatos.length > 1) {
-    const mejor = conDatos.reduce((m, d) => d.utilidad > m.utilidad ? d : m), peor = conDatos.reduce((m, d) => d.utilidad < m.utilidad ? d : m);
-    const fd = (d) => {
-      const f = dFrom(d.fecha);
-      return DIAS_S[f.getDay()] + " " + dTxt(f);
-    };
-    ex.textContent = "Mejor día: ".concat(fd(mejor), " (").concat(money(mejor.utilidad), ") · Día más flojo: ").concat(fd(peor), " (").concat(money(peor.utilidad), ")");
-  } else ex.textContent = "";
+  renderHistResumen(T, Tp, dias, r, nomPeriodo, G && G.gastos || []);
   document.getElementById("histSub3").textContent = "Mismos días del ".concat(nomPeriodo);
   document.getElementById("leg3").innerHTML = leyenda([["Periodo anterior", C_ANT], ["Este periodo", C_ACT]]);
   barChart("ch3", {
@@ -3914,14 +4013,67 @@ async function loadHistoricos() {
   });
   document.getElementById("leg4").innerHTML = leyenda([["Lavadas", C_LAV], ["Extras", C_EXT]]);
   barChart("ch4", { grupos: B.map((b) => ({ label: b.label, vals: [sum(b.dias, "lavadas"), sum(b.dias, "extras")] })), series: [{ n: "Lavadas", c: C_LAV }, { n: "Extras", c: C_EXT }], valores: B.length <= 7, entero: true });
-  document.getElementById("histTabla").innerHTML = '<table class="hist"><tr><th>'.concat(dias.length > 14 ? "Semana" : "Día", "</th><th>Ingresos</th><th>Gastos</th><th>Utilidad</th><th>Lavadas</th><th>Extras</th></tr>") + B.map((b) => {
+  document.getElementById("histTabla").innerHTML = '<table class="hist"><tr><th>'.concat(dias.length > 100 ? "Mes" : dias.length > 14 ? "Semana" : "Día", "</th><th>Ingresos</th><th>Gastos</th><th>Utilidad</th><th>Lavadas</th><th>Extras</th></tr>") + B.map((b) => {
     const i = sum(b.dias, "ingresos"), g = sum(b.dias, "gastos");
     return "<tr><td>".concat(b.label, '</td><td style="color:').concat(C_ING, '">').concat(money(i), '</td><td style="color:').concat(C_GAS, '">').concat(money(g), '</td><td style="color:').concat(i - g < 0 ? C_GAS : C_ING, '">').concat(money(i - g), "</td><td>").concat(sum(b.dias, "lavadas"), "</td><td>").concat(sum(b.dias, "extras"), "</td></tr>");
   }).join("") + "<tr><td><b>Total</b></td><td><b>".concat(money(T.ingresos), "</b></td><td><b>").concat(money(T.gastos), "</b></td><td><b>").concat(money(T.utilidad), "</b></td><td><b>").concat(T.lavadas, "</b></td><td><b>").concat(T.extras, "</b></td></tr></table>");
 }
 const C_BEB = "#7B4FB3", C_ARO = "#D9A400";
 function por_(dias) {
-  return dias.length > 14 ? "por semana" : "por día";
+  return dias.length > 100 ? "por mes" : dias.length > 14 ? "por semana" : "por día";
+}
+function renderHistResumen(T, Tp, dias, r, nomPeriodo, gastos) {
+  const money0 = (n) => money(Math.abs(n));
+  const palabra = { sem: "la semana", mes: "el mes", anio: "el año", abierta: "el periodo" }[r.modo];
+  const esta = r.off === 0 && r.modo !== "abierta" ? { sem: "Esta semana", mes: "Este mes", anio: "Este año" }[r.modo] : { sem: "Esa semana", mes: "Ese mes", anio: "Ese año", abierta: "En ese periodo" }[r.modo];
+  let pct = null;
+  if (Tp.utilidad > 0 && T.utilidad > 0) pct = Math.round((T.utilidad - Tp.utilidad) / Tp.utilidad * 100);
+  const neg = T.utilidad < 0;
+  let sub = "Sin dato del periodo anterior";
+  if (pct !== null) sub = pct === 0 ? "Igual que el " + nomPeriodo : (pct > 0 ? "▲ " : "▼ ") + Math.abs(pct) + "% " + (pct > 0 ? "más" : "menos") + " que el " + nomPeriodo;
+  document.getElementById("histHero").innerHTML = '<div class="cxHero' + (neg ? " neg" : "") + '"><small>' + (neg ? "📉 Pérdida de " : "💰 Utilidad de ") + palabra + '</small><div class="big">' + money(T.utilidad) + "</div><small>" + sub + "</small></div>";
+  const conDatos = dias.filter((d) => d.ingresos || d.gastos);
+  const NOMD = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+  const fd = (d) => {
+    const f = dFrom(d.fecha);
+    return dias.length > 14 ? dTxt(f) : NOMD[f.getDay()];
+  };
+  const frase = document.getElementById("histFrase"), mm = document.getElementById("histMM");
+  if (!conDatos.length) {
+    frase.innerHTML = "Aún no hay movimientos en este periodo.";
+    mm.innerHTML = "";
+  } else {
+    let h = esta + (neg ? " perdiste <i>" : " ganaste <b>") + money0(T.utilidad) + (neg ? "</i>" : "</b>");
+    if (pct !== null && pct !== 0) h += ", un <b>" + Math.abs(pct) + "% " + (pct > 0 ? "más" : "menos") + "</b> que el " + nomPeriodo;
+    h += ".";
+    if (conDatos.length > 1) {
+      const mejor = conDatos.reduce((m, d) => d.utilidad > m.utilidad ? d : m), peor = conDatos.reduce((m, d) => d.utilidad < m.utilidad ? d : m);
+      h += " Tu mejor día fue <b>" + (dias.length > 14 ? "el " : "el ") + fd(mejor) + " (" + money(mejor.utilidad) + ")</b> y el más flojo <i>el " + fd(peor) + " (" + money(peor.utilidad) + ")</i>.";
+      mm.innerHTML = '<div class="g">🏆 Mejor día<b>' + fd(mejor).replace(/^./, (c) => c.toUpperCase()) + " " + money(mejor.utilidad) + '</b></div><div class="r">📉 Más flojo<b>' + fd(peor).replace(/^./, (c) => c.toUpperCase()) + " " + money(peor.utilidad) + "</b></div>";
+    } else mm.innerHTML = "";
+    frase.innerHTML = h;
+  }
+  const g = {};
+  if (T.sueldos > 0) g["sueldos"] = { n: "Sueldos", m: T.sueldos };
+  (gastos || []).forEach((x) => {
+    const nom = String(x["Categoría"] || x["Concepto"] || "Otros").trim() || "Otros", k = nom.toLowerCase();
+    g[k] = g[k] || { n: nom, m: 0 };
+    g[k].m += Number(x["Monto"]) || 0;
+  });
+  let lista = Object.keys(g).map((k) => g[k]).filter((x) => x.m > 0).sort((a, b) => b.m - a.m);
+  const tg = lista.reduce((t, x) => t + x.m, 0), box = document.getElementById("histDinero");
+  if (!lista.length) {
+    box.innerHTML = '<div class="empty">No hay gastos en este periodo.</div>';
+    return;
+  }
+  if (lista.length > 5) {
+    const resto = lista.slice(4).reduce((t, x) => t + x.m, 0);
+    lista = lista.slice(0, 4).concat([{ n: "Otros", m: resto }]);
+  }
+  box.innerHTML = lista.map((x, i) => {
+    const p = Math.round(x.m / tg * 100);
+    return '<div class="cxGc c' + i + '"><div class="r1"><span>' + escH(x.n) + "</span><span>" + money(x.m) + " · " + p + '%</span></div><div class="bar"><i style="width:' + Math.max(p, 2) + '%"></i></div></div>';
+  }).join("");
 }
 function renderHistProductos(caja, MA, MP, B, por, nomPeriodo) {
   const kp = document.getElementById("histKpis");
@@ -4286,16 +4438,8 @@ async function loadNomina(lunes, sabado, domingo) {
     map[n.empleado] = map[n.empleado] || {};
     map[n.empleado].dom = n;
   });
-  const box = document.getElementById("nominaLista");
-  const names = Object.keys(map);
-  if (!names.length) {
-    box.innerHTML = '<div class="empty">Sin personal registrado.</div>';
-    return;
-  }
-  box.innerHTML = names.map((n) => {
-    const s = map[n].sab || { dias: 0, total: 0 }, d = map[n].dom || { dias: 0, total: 0 };
-    return '<div class="list-row">\n      <span><b>'.concat(n, '</b><br><span style="font-size:11px;color:var(--ink-soft);">').concat(s.dias || 0, " días Lun–Sáb · ").concat(d.dias || 0, ' días Dom</span></span>\n      <span class="neg-row"><b>').concat(money((s.total || 0) + (d.total || 0)), "</b></span>\n    </div>");
-  }).join("");
+  nomData = { map, lunes };
+  pintarNomina();
 }
 function cajaProdCorte(movs, caja, domKey) {
   const cat = (m) => m.categoria || typeof PROD !== "undefined" && (PROD.find((p) => p.nombre === m.producto) || {}).categoria || "Otro";
@@ -4312,36 +4456,111 @@ function corteProdHtml(c) {
   const esAdm = ROLE === "admin";
   return '<div class="list-row pos-row"><span>Efectivo</span><span>'.concat(money(c.ef), '</span></div>\n    <div class="list-row pos-row"><span>Tarjeta</span><span>').concat(money(c.tj), '</span></div>\n    <div class="list-row pos-row"><b>Ventas</b><b>').concat(money(c.ven), "</b></div>") + (esAdm ? '<div class="list-row neg-row"><span>Compras</span><span>'.concat(money(c.com), '</span></div>\n    <div class="list-row ').concat(c.saldo < 0 ? "neg-row" : "pos-row", '"><b>Saldo</b><b>').concat(money(c.saldo), "</b></div>") : "");
 }
-function renderCorteCajas(rSab, rDom, mv, domKey) {
-  const esAdm = ROLE === "admin";
-  const box = document.getElementById("corteCajas");
-  const seccion = (titulo, izq, der) => '<div class="cat-group" style="font-size:13px;margin-top:18px;padding-bottom:4px;border-bottom:2px solid var(--line);">'.concat(titulo, '</div>\n    <div class="grid2"><div><div class="cat-group">Lun–Sáb</div>').concat(izq, '</div><div><div class="cat-group">Domingo</div>').concat(der, "</div></div>");
-  let html = seccion("🧽 Autolavado", corteHtml(rSab), corteHtml(rDom));
-  const ok = mv && Array.isArray(mv.movimientos);
-  const bS = ok ? cajaProdCorte(mv.movimientos, "Bebidas", domKey) : null, aS = ok ? cajaProdCorte(mv.movimientos, "Aromatizantes", domKey) : null;
-  if (ok) {
-    html += seccion("🍺 Bebidas", corteProdHtml(bS.sab), corteProdHtml(bS.dom));
-    html += seccion("🌸 Aromatizantes", corteProdHtml(aS.sab), corteProdHtml(aS.dom));
-  } else {
-    html += '<div class="hint" style="margin-top:14px;">Para ver Bebidas y Aromatizantes, actualiza Code.gs y ejecuta activarProductos.</div>';
-  }
-  const suma = (r, b, a) => {
-    if (esAdm) {
-      const util = (r.ingresosTotal || 0) - (r.gastosTotal || 0) + (ok ? b.saldo + a.saldo : 0);
-      return '<div class="list-row '.concat(util < 0 ? "neg-row" : "pos-row", '"><b>Total</b><b>').concat(money(util), "</b></div>");
-    }
-    const ut = (r.ingresosTotal || 0) - (r.sueldosTotal || 0) + (ok ? b.ven + a.ven : 0);
-    return '<div class="list-row '.concat(ut < 0 ? "neg-row" : "pos-row", '"><b>Total</b><b>').concat(money(ut), "</b></div>");
+let corteTab = "sab", corteData = null, nomData = null;
+function setCorteTab(t) {
+  corteTab = t === "dom" ? "dom" : "sab";
+  pintarCorte();
+  pintarNomina();
+}
+function corteCalc() {
+  const d = corteData;
+  if (!d) return null;
+  const esAdm = ROLE === "admin", ok = d.mv && Array.isArray(d.mv.movimientos);
+  const bP = ok ? cajaProdCorte(d.mv.movimientos, "Bebidas", d.domKey) : null, aP = ok ? cajaProdCorte(d.mv.movimientos, "Aromatizantes", d.domKey) : null;
+  const per = (r, b, a) => {
+    const util = (r.ingresosTotal || 0) - (esAdm ? r.gastosTotal || 0 : r.sueldosTotal || 0);
+    const suma = esAdm ? util + (ok ? b.saldo + a.saldo : 0) : util + (ok ? b.ven + a.ven : 0);
+    return { r, b, a, util, suma, ef: (r.ingresosEfectivo || 0) + (ok ? b.ef + a.ef : 0), tj: (r.ingresosTarjeta || 0) + (ok ? b.tj + a.tj : 0) };
   };
-  html += seccion("➕ Suma de las 3 cajas", suma(rSab, ok ? bS.sab : null, ok ? aS.sab : null), suma(rDom, ok ? bS.dom : null, ok ? aS.dom : null));
-  html += esAdm ? '<div class="hint" style="margin-top:8px;">Total = utilidad del Autolavado + saldo de Bebidas + saldo de Aromatizantes (ventas − compras).</div>' : '<div class="hint" style="margin-top:8px;">Total = utilidad del Autolavado + ventas de Bebidas + ventas de Aromatizantes.</div>';
+  return { ok, esAdm, sab: per(d.rSab, ok ? bP.sab : null, ok ? aP.sab : null), dom: per(d.rDom, ok ? bP.dom : null, ok ? aP.dom : null) };
+}
+function pintarCorte() {
+  const C = corteCalc();
+  if (!C) return;
+  const box = document.getElementById("corteCajas"), esAdm = C.esAdm, ok = C.ok;
+  const P = corteTab === "dom" ? C.dom : C.sab;
+  const ef = C.sab.ef + C.dom.ef, tj = C.sab.tj + C.dom.tj, tot = ef + tj;
+  const pctEf = tot > 0 ? Math.round(ef / tot * 100) : 0;
+  const sem = document.getElementById("corteSemanaTxt").textContent;
+  let html = '<div class="cxHero"><small>' + escH(sem) + '</small><div class="big">' + money(tot) + '</div><small>Total vendido de las 3 cajas</small><div class="sp"><i style="width:' + pctEf + '%"></i></div><div class="lg2"><span>💵 Efectivo ' + money(ef) + "</span><span>💳 Tarjeta " + money(tj) + "</span></div></div>";
+  html += '<div class="cxSeg"><div class="' + (corteTab === "sab" ? "sel" : "") + '" onclick="setCorteTab(\'sab\')">Lun – Sáb</div><div class="' + (corteTab === "dom" ? "sel" : "") + '" onclick="setCorteTab(\'dom\')">Domingo</div></div>';
+  const chip = (t, red) => "<span" + (red ? ' class="r"' : "") + ">" + t + "</span>";
+  const card = (cls, tit, tt, chips, pie) => '<div class="cxCaja ' + cls + '"><div class="top"><b>' + tit + "</b><em>" + money(tt) + '</em></div><div class="ln">' + chips + "</div>" + (pie || "") + "</div>";
+  const r = P.r, gastos = esAdm ? r.gastosTotal || 0 : r.sueldosTotal || 0;
+  let ch = chip("💵 " + money(r.ingresosEfectivo)) + chip("💳 " + money(r.ingresosTarjeta)) + chip("Sueldos −" + money(r.sueldosTotal), true);
+  if (esAdm) ch += chip("Otros gastos −" + money(r.gastosOtros), true);
+  let pie = '<div class="pie"><span>Utilidad</span><span style="color:' + (P.util < 0 ? "#C01E1E" : "#1E8E4E") + '">' + money(P.util) + "</span></div>";
+  if (esAdm) pie += '<div class="pie neu"><span>🤝 Cortesías (lavadas sin cobro)</span><span>' + (r.cortesias || 0) + " · valor " + money(r.valorCortesias) + "</span></div>";
+  html += card("", "🧽 Autolavado", r.ingresosTotal || 0, ch, pie);
+  if (ok) {
+    const prod = (cls, tit, c) => {
+      let chs = chip("💵 " + money(c.ef)) + chip("💳 " + money(c.tj));
+      let pp = "";
+      if (esAdm) {
+        chs += chip("Compras −" + money(c.com), true);
+        pp = '<div class="pie"><span>Saldo (ventas − compras)</span><span style="color:' + (c.saldo < 0 ? "#C01E1E" : "#1E8E4E") + '">' + money(c.saldo) + "</span></div>";
+      }
+      return card(cls, tit, c.ven, chs, pp);
+    };
+    html += prod("b", "🍺 Bebidas", P.b);
+    html += prod("a", "🌸 Aromatizantes", P.a);
+  } else {
+    html += '<div class="hint" style="margin:6px 0 10px;">Para ver Bebidas y Aromatizantes, actualiza Code.gs y ejecuta activarProductos.</div>';
+  }
+  html += '<div class="cxTot' + (P.suma < 0 ? " neg" : "") + '"><b>➕ Suma de las 3 cajas<small>' + (esAdm ? "Utilidad del Autolavado + saldo de Bebidas y Aromatizantes" : "Utilidad del Autolavado + ventas de Bebidas y Aromatizantes") + "</small></b><em>" + money(P.suma) + "</em></div>";
   box.innerHTML = html;
 }
-function corteHtml(r) {
-  const esAdm = ROLE === "admin";
-  const gastos = esAdm ? r.gastosTotal || 0 : r.sueldosTotal || 0;
-  const util = (r.ingresosTotal || 0) - gastos;
-  return '\n    <div class="list-row pos-row"><span>Efectivo</span><span>'.concat(money(r.ingresosEfectivo), '</span></div>\n    <div class="list-row pos-row"><span>Tarjeta</span><span>').concat(money(r.ingresosTarjeta), '</span></div>\n    <div class="list-row neg-row"><span>Sueldos (por asistencia)</span><span>').concat(money(r.sueldosTotal), "</span></div>\n    ").concat(esAdm ? '<div class="list-row neg-row"><span>Otros gastos</span><span>'.concat(money(r.gastosOtros), "</span></div>") : "", '\n    <div class="list-row neg-row"><span>Gastos totales</span><span>').concat(money(gastos), '</span></div>\n    <div class="list-row ').concat(util < 0 ? "neg-row" : "pos-row", '"><b>Utilidad</b><b>').concat(money(util), "</b></div>\n    ").concat(esAdm ? '<div class="list-row neu-row"><span>🤝 Cortesías (lavadas sin cobro)</span><span>'.concat(r.cortesias || 0, " · valor ").concat(money(r.valorCortesias), "</span></div>") : "");
+function renderCorteCajas(rSab, rDom, mv, domKey) {
+  corteData = { rSab, rDom, mv, domKey };
+  pintarCorte();
+}
+function pintarNomina() {
+  const box = document.getElementById("nominaLista"), d = nomData;
+  if (!box || !d) return;
+  const names = Object.keys(d.map);
+  if (!names.length) {
+    box.innerHTML = '<div class="empty">Sin personal registrado.</div>';
+    return;
+  }
+  const dom = corteTab === "dom";
+  document.getElementById("nominaHint").textContent = "Días trabajados × sueldo diario · " + (dom ? "Domingo" : "Lun – Sáb") + " (cambia con las pestañas de arriba).";
+  let total = 0;
+  const letras = ["L", "M", "M", "J", "V", "S"];
+  box.innerHTML = names.map((n) => {
+    const x = (dom ? d.map[n].dom : d.map[n].sab) || { dias: 0, total: 0, fechas: [], sueldoDiario: 0 };
+    total += x.total || 0;
+    const fe = x.fechas || [];
+    let sq = "";
+    if (dom) sq = '<span class="' + ((x.dias || 0) > 0 ? "on" : "") + '">D</span>';
+    else for (let i = 0; i < 6; i++) {
+      const dt = new Date(d.lunes);
+      dt.setDate(dt.getDate() + i);
+      sq += '<span class="' + (fe.indexOf(isoDate(dt)) >= 0 ? "on" : "") + '">' + letras[i] + "</span>";
+    }
+    return '<div class="cxEmp"><div class="t"><b>' + escH(n) + "</b><em>" + money(x.total || 0) + '</em></div><div class="cxDays">' + sq + "</div><small>" + (x.dias || 0) + " día" + (x.dias === 1 ? "" : "s") + " × " + money(x.sueldoDiario || 0) + "</small></div>";
+  }).join("") + '<div class="cxTot neg" style="margin:0;"><b>Total a pagar</b><em>' + money(total) + "</em></div>";
+}
+function enviarCorteWa() {
+  const C = corteCalc();
+  if (!C) {
+    showToast("Espera a que cargue el corte");
+    return;
+  }
+  const ef = C.sab.ef + C.dom.ef, tj = C.sab.tj + C.dom.tj;
+  const suma = C.sab.suma + C.dom.suma;
+  const d = corteData, ok = C.ok;
+  const aut = (d.rSab.ingresosTotal || 0) + (d.rDom.ingresosTotal || 0);
+  let beb = 0, aro = 0;
+  if (ok) {
+    beb = C.sab.b.ven + C.dom.b.ven;
+    aro = C.sab.a.ven + C.dom.a.ven;
+  }
+  let nom = 0;
+  if (nomData) Object.keys(nomData.map).forEach((n) => {
+    nom += ((nomData.map[n].sab || {}).total || 0) + ((nomData.map[n].dom || {}).total || 0);
+  });
+  const txt = ["🧽 *Corte El Ciruelo*", document.getElementById("corteSemanaTxt").textContent, "💵 Efectivo: " + money(ef), "💳 Tarjeta: " + money(tj), "🧽 Autolavado: " + money(aut), "🍺 Bebidas: " + money(beb), "🌸 Aromatizantes: " + money(aro), "👷 Nómina: " + money(nom), "➕ Suma 3 cajas: " + money(suma)].join("\n");
+  window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank");
 }
 // =====================================================================
 // RENTABILIDAD (pestaña solo Administrador)
