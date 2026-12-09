@@ -778,6 +778,8 @@ details.card[open] summary{margin-bottom:10px;}
       <h3>⏰ Para avisar</h3>
       <div class="hint" style="margin-top:0;">Primero los que llevan más días sin venir. Mensaje 1 a los 20 días (a los 15 si ya tiene sus 5 sellos y su próximo lavado va gratis) y mensaje 2 a los 30 días (máximo 2 por cliente). Toca “Avisar”, revisa el mensaje y envíalo.</div>
       <div id="paraAvisar" style="margin-top:8px;"><div class="empty">Cargando…</div></div>
+      <button type="button" class="secondary solo-admin" onclick="diagParaAvisar()" style="margin-top:8px;">🔎 ¿Por qué no sale alguien?</button>
+      <div id="paDiag" class="solo-admin" style="display:none;"></div>
     </div>
   </div>
 
@@ -3065,6 +3067,25 @@ function renderParaAvisar() {
     const num = avisoNum(c, st), nom = String(c.nombre || "").trim(), d = Number(c.dias);
     return '<div class="pav' + (d >= 30 ? " r" : "") + '"><div class="av2">' + (nom ? escH(nom.charAt(0).toUpperCase()) : "🚗") + '</div><div class="mn"><div class="nm">' + escH(nom || c.placa) + '<span class="tag' + (num === 2 ? " t2" : "") + '">Mensaje ' + num + (Number(c.visitas) >= SELLOS_PROMO ? " · 🎁 gratis" : "") + '</span></div><div class="sb">' + escH(c.placa) + ' · <span class="stx">' + starsHtml(c.visitas) + '</span></div><div class="dd">🕐 hace ' + d + ' días</div></div><button type="button" data-p="' + escH(c.placa) + '" data-n="' + num + '" onclick="avisarListado(this.getAttribute(\'data-p\'),Number(this.getAttribute(\'data-n\')))">📲 Avisar</button></div>';
   }).join("") + (sinCel ? '<div class="hint">' + sinCel + " cliente" + (sinCel > 1 ? "s" : "") + " por avisar sin celular guardado.</div>" : "");
+}
+function diagParaAvisar() {
+  const box = document.getElementById("paDiag");
+  if (box.style.display === "block") {
+    box.style.display = "none";
+    return;
+  }
+  const st = avisosGet(), L = CLI_DATA;
+  const conDias = L.filter((c) => c.dias !== "" && c.dias !== null && c.dias !== undefined && !isNaN(Number(c.dias)));
+  const sinFecha = L.filter((c) => !(c.dias !== "" && c.dias !== null && c.dias !== undefined && !isNaN(Number(c.dias))));
+  const llegan = conDias.filter((c) => Number(c.dias) >= avisoUmbral(c));
+  const sinCel = llegan.filter((c) => !celValido(c.celular));
+  const yaAv = llegan.filter((c) => celValido(c.celular) && avisoNum(c, st) === 0);
+  const pend = llegan.filter((c) => celValido(c.celular) && avisoNum(c, st) > 0);
+  const maxD = conDias.reduce((m, c) => Math.max(m, Number(c.dias)), 0);
+  const ej = (arr) => arr.slice(0, 4).map((c) => escH(c.placa) + (c.nombre ? " (" + escH(c.nombre) + ")" : "")).join(", ");
+  const li = (n, t, arr) => '<div class="list-row"><span>' + t + (arr && arr.length ? '<br><span style="font-size:11px;color:var(--ink-soft);">Ej.: ' + ej(arr) + "</span>" : "") + "</span><b>" + n + "</b></div>";
+  box.innerHTML = '<div class="hint" style="margin-top:8px;">Así se cuenta tu lista hoy:</div>' + li(L.length, "Clientes en total") + li(conDias.length, "Con fecha de última visita válida") + li(sinFecha.length, "SIN fecha de última visita (nunca salen)", sinFecha) + li(llegan.length, "Ya pasaron 20 días (15 si tiene 5 sellos)") + li(sinCel.length, "…de esos, sin celular válido de 10 dígitos", sinCel) + li(yaAv.length, "…de esos, ya avisados (mensaje 1 y 2)", yaAv) + li(pend.length, "…pendientes de avisar ahora") + '<div class="hint" style="margin-top:6px;">Mayor tiempo sin venir: ' + maxD + " días.</div>";
+  box.style.display = "block";
 }
 function avisarListado(placa, num) {
   const c = CLI_DATA.find((x) => String(x.placa).toUpperCase() === String(placa).toUpperCase());
