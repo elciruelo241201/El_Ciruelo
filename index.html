@@ -778,8 +778,6 @@ details.card[open] summary{margin-bottom:10px;}
       <h3>⏰ Para avisar</h3>
       <div class="hint" style="margin-top:0;">Primero los que llevan más días sin venir. Mensaje 1 a los 20 días (a los 15 si ya tiene sus 5 sellos y su próximo lavado va gratis) y mensaje 2 a los 30 días (máximo 2 por cliente). Toca “Avisar”, revisa el mensaje y envíalo.</div>
       <div id="paraAvisar" style="margin-top:8px;"><div class="empty">Cargando…</div></div>
-      <button type="button" class="secondary solo-admin" onclick="diagParaAvisar()" style="margin-top:8px;">🔎 ¿Por qué no sale alguien?</button>
-      <div id="paDiag" class="solo-admin" style="display:none;"></div>
     </div>
   </div>
 
@@ -920,7 +918,7 @@ details.card[open] summary{margin-bottom:10px;}
         <div class="kpis" id="histKpis" style="margin-top:0;"></div>
       </div>
       <div id="histCharts">
-        <div class="cxSay hist-auto" id="histFrase"></div>
+        <div class="cxSay" id="histFrase" style="display:none;"></div>
         <div class="cxMm hist-auto" id="histMM"></div>
         <div class="card hist-auto"><h3>📊 Utilidad por día</h3><div class="hint" id="histSubUt" style="margin-top:0;">Verde = ganancia · Rojo = pérdida</div><div id="ch2" class="chart"></div></div>
         <div class="card hist-auto"><h3>💸 ¿En qué se va el dinero?</h3><div id="histDinero"></div></div>
@@ -3068,25 +3066,6 @@ function renderParaAvisar() {
     return '<div class="pav' + (d >= 30 ? " r" : "") + '"><div class="av2">' + (nom ? escH(nom.charAt(0).toUpperCase()) : "🚗") + '</div><div class="mn"><div class="nm">' + escH(nom || c.placa) + '<span class="tag' + (num === 2 ? " t2" : "") + '">Mensaje ' + num + (Number(c.visitas) >= SELLOS_PROMO ? " · 🎁 gratis" : "") + '</span></div><div class="sb">' + escH(c.placa) + ' · <span class="stx">' + starsHtml(c.visitas) + '</span></div><div class="dd">🕐 hace ' + d + ' días</div></div><button type="button" data-p="' + escH(c.placa) + '" data-n="' + num + '" onclick="avisarListado(this.getAttribute(\'data-p\'),Number(this.getAttribute(\'data-n\')))">📲 Avisar</button></div>';
   }).join("") + (sinCel ? '<div class="hint">' + sinCel + " cliente" + (sinCel > 1 ? "s" : "") + " por avisar sin celular guardado.</div>" : "");
 }
-function diagParaAvisar() {
-  const box = document.getElementById("paDiag");
-  if (box.style.display === "block") {
-    box.style.display = "none";
-    return;
-  }
-  const st = avisosGet(), L = CLI_DATA;
-  const conDias = L.filter((c) => c.dias !== "" && c.dias !== null && c.dias !== undefined && !isNaN(Number(c.dias)));
-  const sinFecha = L.filter((c) => !(c.dias !== "" && c.dias !== null && c.dias !== undefined && !isNaN(Number(c.dias))));
-  const llegan = conDias.filter((c) => Number(c.dias) >= avisoUmbral(c));
-  const sinCel = llegan.filter((c) => !celValido(c.celular));
-  const yaAv = llegan.filter((c) => celValido(c.celular) && avisoNum(c, st) === 0);
-  const pend = llegan.filter((c) => celValido(c.celular) && avisoNum(c, st) > 0);
-  const maxD = conDias.reduce((m, c) => Math.max(m, Number(c.dias)), 0);
-  const ej = (arr) => arr.slice(0, 4).map((c) => escH(c.placa) + (c.nombre ? " (" + escH(c.nombre) + ")" : "")).join(", ");
-  const li = (n, t, arr) => '<div class="list-row"><span>' + t + (arr && arr.length ? '<br><span style="font-size:11px;color:var(--ink-soft);">Ej.: ' + ej(arr) + "</span>" : "") + "</span><b>" + n + "</b></div>";
-  box.innerHTML = '<div class="hint" style="margin-top:8px;">Así se cuenta tu lista hoy:</div>' + li(L.length, "Clientes en total") + li(conDias.length, "Con fecha de última visita válida") + li(sinFecha.length, "SIN fecha de última visita (nunca salen)", sinFecha) + li(llegan.length, "Ya pasaron 20 días (15 si tiene 5 sellos)") + li(sinCel.length, "…de esos, sin celular válido de 10 dígitos", sinCel) + li(yaAv.length, "…de esos, ya avisados (mensaje 1 y 2)", yaAv) + li(pend.length, "…pendientes de avisar ahora") + '<div class="hint" style="margin-top:6px;">Mayor tiempo sin venir: ' + maxD + " días.</div>";
-  box.style.display = "block";
-}
 function avisarListado(placa, num) {
   const c = CLI_DATA.find((x) => String(x.placa).toUpperCase() === String(placa).toUpperCase());
   if (!c) return;
@@ -4004,8 +3983,9 @@ async function loadHistoricos() {
     const bien = pct > 0 === subeEsBueno;
     return '<div class="d '.concat(bien ? "bien" : "mal", '">').concat(pct > 0 ? "▲" : "▼", " ").concat(Math.abs(pct), "% vs anterior</div>");
   };
-  kp.innerHTML = '\n    <div class="kpi ing"><div class="n">'.concat(money(T.ingresos), '</div><div class="l">Ingresos</div>').concat(delta(T.ingresos, Tp.ingresos, true), '</div>\n    <div class="kpi gas"><div class="n">').concat(money(T.gastos), '</div><div class="l">Gastos</div>').concat(delta(T.gastos, Tp.gastos, false), '</div>\n    <div class="kpi ').concat(T.utilidad < 0 ? "ut-neg" : "ut-pos", '"><div class="n">').concat(money(T.utilidad), '</div><div class="l">Utilidad</div>').concat(delta(T.utilidad, Tp.utilidad, true), "</div>");
+  kp.innerHTML = '\n    <div class="kpi ing"><div class="n">'.concat(money(T.ingresos), '</div><div class="l">Ingresos</div>').concat(delta(T.ingresos, Tp.ingresos, true), '</div>\n    <div class="kpi gas"><div class="n">').concat(money(T.gastos), '</div><div class="l">Gastos</div>').concat(delta(T.gastos, Tp.gastos, false), '</div>');
   renderDetalleGastos(G && G.gastos || []);
+  document.getElementById("histKpis").style.gridTemplateColumns = "1fr 1fr";
   const B = buckets(dias);
   const caja = chipVal("histCajaChips") || "Autolavado";
   document.querySelectorAll(".hist-auto").forEach((e) => e.style.display = caja === "Autolavado" ? "" : "none");
@@ -4047,11 +4027,12 @@ function renderHistResumen(T, Tp, dias, r, nomPeriodo, gastos) {
   const money0 = (n) => money(Math.abs(n));
   const palabra = { sem: "la semana", mes: "el mes", anio: "el año", abierta: "el periodo" }[r.modo];
   const esta = r.off === 0 && r.modo !== "abierta" ? { sem: "Esta semana", mes: "Este mes", anio: "Este año" }[r.modo] : { sem: "Esa semana", mes: "Ese mes", anio: "Ese año", abierta: "En ese periodo" }[r.modo];
+  const art = r.modo === "sem" ? "la " : "el ";
   let pct = null;
   if (Tp.utilidad > 0 && T.utilidad > 0) pct = Math.round((T.utilidad - Tp.utilidad) / Tp.utilidad * 100);
   const neg = T.utilidad < 0;
   let sub = "Sin dato del periodo anterior";
-  if (pct !== null) sub = pct === 0 ? "Igual que el " + nomPeriodo : (pct > 0 ? "▲ " : "▼ ") + Math.abs(pct) + "% " + (pct > 0 ? "más" : "menos") + " que el " + nomPeriodo;
+  if (pct !== null) sub = pct === 0 ? "Igual que " + art + nomPeriodo : (pct > 0 ? "▲ " : "▼ ") + Math.abs(pct) + "% " + (pct > 0 ? "más" : "menos") + " que " + art + nomPeriodo;
   document.getElementById("histHero").innerHTML = '<div class="cxHero' + (neg ? " neg" : "") + '"><small>' + (neg ? "📉 Pérdida de " : "💰 Utilidad de ") + palabra + '</small><div class="big">' + money(T.utilidad) + "</div><small>" + sub + "</small></div>";
   const conDatos = dias.filter((d) => d.ingresos || d.gastos);
   const NOMD = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
@@ -4122,7 +4103,14 @@ function renderHistProductos(caja, MA, MP, B, por, nomPeriodo) {
     if (pct === 0) return '<div class="d neutro">= igual que antes</div>';
     return '<div class="d '.concat(pct > 0 === bueno ? "bien" : "mal", '">').concat(pct > 0 ? "▲" : "▼", " ").concat(Math.abs(pct), "% vs anterior</div>");
   };
-  kp.innerHTML = '\n    <div class="kpi ing"><div class="n">'.concat(money(A.ven), '</div><div class="l">Ventas</div>').concat(delta(A.ven, P.ven, true), '</div>\n    <div class="kpi gas"><div class="n">').concat(money(A.com), '</div><div class="l">Compras</div>').concat(delta(A.com, P.com, false), '</div>\n    <div class="kpi ').concat(A.saldo < 0 ? "ut-neg" : "ut-pos", '"><div class="n">').concat(money(A.saldo), '</div><div class="l">Saldo</div>').concat(delta(A.saldo, P.saldo, true), "</div>");
+  kp.innerHTML = '\n    <div class="kpi ing"><div class="n">'.concat(money(A.ven), '</div><div class="l">Ventas</div>').concat(delta(A.ven, P.ven, true), '</div>\n    <div class="kpi gas"><div class="n">').concat(money(A.com), '</div><div class="l">Compras</div>').concat(delta(A.com, P.com, false), '</div>');
+  const esSem = String(nomPeriodo).indexOf("semana") === 0, palP = esSem ? "de la semana" : String(nomPeriodo).indexOf("mes") === 0 ? "del mes" : String(nomPeriodo).indexOf("año") === 0 ? "del año" : "del periodo";
+  let subS = "Sin dato del periodo anterior";
+  if (P.saldo !== 0) {
+    const pc = Math.round((A.saldo - P.saldo) / Math.abs(P.saldo) * 100);
+    subS = pc === 0 ? "Igual que " + (esSem ? "la " : "el ") + nomPeriodo : (pc > 0 ? "▲ " + pc + "% mejor que " : "▼ " + Math.abs(pc) + "% peor que ") + (esSem ? "la " : "el ") + nomPeriodo;
+  }
+  document.getElementById("histHero").innerHTML = '<div class="cxHero' + (A.saldo < 0 ? " neg" : "") + '"><small>' + (A.saldo < 0 ? "📉 Saldo negativo " : "💵 Saldo ") + palP + ' · ' + caja + '</small><div class="big">' + money(A.saldo) + "</div><small>" + (A.saldo < 0 ? "Compraste más de lo que vendiste · " : "Ventas − compras · ") + subS + "</small></div>";
   document.getElementById("histProdT1").textContent = "💵 Caja ".concat(caja, ": ventas vs compras");
   subEl.textContent = "Lo que entró por ventas y lo que se gastó en compras, ".concat(por);
   document.getElementById("leg5").innerHTML = leyenda([["Ventas", C_ING], ["Compras", C_GAS]]);
@@ -4138,7 +4126,7 @@ function renderHistProductos(caja, MA, MP, B, por, nomPeriodo) {
     series: [{ n: "Periodo anterior", c: C_ANT }, { n: "Este periodo", c: C_ACT }],
     valores: true
   });
-  document.getElementById("histProdCajas").innerHTML = '\n      <div class="list-row"><span>Ventas</span><b>'.concat(money(A.ven), '</b></div>\n      <div class="list-row"><span>   💵 Efectivo · 💳 Tarjeta</span><span>').concat(money(A.ef), " · ").concat(money(A.ven - A.ef), '</span></div>\n      <div class="list-row"><span>Piezas vendidas</span><b>').concat(A.piezas, '</b></div>\n      <div class="list-row"><span>Compras</span><b>').concat(money(A.com), '</b></div>\n      <div class="list-row"><span><b>Saldo (ventas − compras)</b></span><b style="color:').concat(A.saldo < 0 ? C_GAS : C_ING, ';">').concat(money(A.saldo), '</b></div>\n      <div class="list-row"><span>Utilidad de lo vendido</span><b>').concat(money(A.ut), '</b></div>\n      <div class="hint">Esta caja es independiente del Autolavado y de las demás cajas.</div>');
+  document.getElementById("histProdCajas").innerHTML = '\n      <div class="list-row"><span>Ventas</span><b>'.concat(money(A.ven), '</b></div>\n      <div class="list-row"><span>   💵 Efectivo · 💳 Tarjeta</span><span>').concat(money(A.ef), " · ").concat(money(A.ven - A.ef), '</span></div>\n      <div class="list-row"><span>Piezas vendidas</span><b>').concat(A.piezas, '</b></div>\n      <div class="list-row"><span>Compras</span><b>').concat(money(A.com), '</b></div>\n      <div class="list-row"><span>Utilidad de lo vendido</span><b>').concat(money(A.ut), '</b></div>\n      <div class="hint">Esta caja es independiente del Autolavado y de las demás cajas.</div>');
   const por_prod = {};
   movA.filter((m) => m.tipo === "Venta").forEach((m) => {
     const k = m.producto;
