@@ -210,6 +210,7 @@ button.secondary{
 .cxTot b small{display:block;font-family:'Nunito',sans-serif;font-weight:700;font-size:11px;color:var(--ink-soft);}
 .cxTot em{font-style:normal;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:26px;color:#1E8E4E;}
 .cxTot.neg em{color:#C01E1E;}
+.cxDet{font-size:12px;margin-top:4px;color:#555}.cxDet summary{cursor:pointer;color:#1F6FEB;font-weight:700}.cxDet div{padding:2px 0;border-top:1px dashed #ddd}
 .cxEmp{background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px;}
 .cxEmp .t{display:flex;justify-content:space-between;align-items:center;}
 .cxEmp .t b{font-family:'Baloo 2',sans-serif;font-size:17px;}
@@ -740,6 +741,12 @@ details.card[open] summary{margin-bottom:10px;}
         <button type="button" class="btn-foto" id="btnFotoQuitar" style="display:none;" onclick="quitarFoto()">✕ Quitar</button>
       </div>
       <input id="inFoto" type="file" accept="image/*" capture="environment" style="display:none;">
+
+      <div id="comisionBox" style="display:none;">
+        <label>👷 ¿Quién gana la comisión del extra?</label>
+        <div class="chips" id="comChips"></div>
+        <div class="hint" id="comHint"></div>
+      </div>
 
       <label>Forma de pago</label>
       <div class="chips" id="pagoChips">
@@ -1444,13 +1451,40 @@ function demoGet(action, params) {
   if (action === "avisos") return { avisos: demoStore("avisos", {}) };
   if (action === "insumos") return { insumos: demoStore("insumos", []).map((x, i) => Object.assign({ row: i + 2 }, x)) };
   if (action === "catalogo") return demoStore("catalogo", DEMO.catalogo);
+  const COM_PCT = 30;
+  const comisionesDemo = (desde, hasta) => {
+    const z = (n) => String(n).padStart(2, "0");
+    const key = (d) => d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate());
+    const d0 = desde ? new Date(desde + "T00:00:00") : null, d1 = hasta ? new Date(hasta + "T23:59:59") : null;
+    const ult = {}, pres = {};
+    demoStore("asistencia", []).forEach((a) => { ult[key(new Date(a["Fecha"])) + "|" + a["Empleado"]] = a["Asistió (Sí/No)"]; });
+    Object.keys(ult).forEach((k) => { if (ult[k] !== "Sí") return; const q = k.split("|"); (pres[q[0]] = pres[q[0]] || []).push(q[1]); });
+    const porEmp = {}, porDia = {}; let sinAsignar = 0;
+    demoStore("registro", []).forEach((r) => {
+      if (r["Categoría"] !== "Extra") return;
+      const f = new Date(r["Fecha y hora"]);
+      if ((d0 && f < d0) || (d1 && f > d1)) return;
+      const monto = Number(r["Monto cobrado"]) || 0;
+      if (monto <= 0) return;
+      const elegidos = String(r["Comisión para"] || "").split(",").map((s) => s.trim()).filter(Boolean);
+      const k = key(f), com = monto * COM_PCT / 100, ps = elegidos.length ? elegidos : pres[k] || [];
+      if (!ps.length) { sinAsignar += com; return; }
+      porDia[k] = (porDia[k] || 0) + com;
+      ps.forEach((e) => {
+        const o = porEmp[e] = porEmp[e] || { total: 0, items: [] };
+        o.total += com / ps.length;
+        o.items.push({ fecha: k, servicio: r["Paquete / Servicio"], placa: r["Placa"], monto, parte: com / ps.length, entre: ps.length });
+      });
+    });
+    return { porEmp, porDia, sinAsignar };
+  };
   if (action === "historico") {
     const z = (n) => String(n).padStart(2, "0");
     const key = (d) => d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate());
     const dias = {}, orden = [];
     for (let d = /* @__PURE__ */ new Date(params.desde + "T00:00:00"), f = /* @__PURE__ */ new Date(params.hasta + "T00:00:00"); d <= f; d.setDate(d.getDate() + 1)) {
       const k = key(d);
-      dias[k] = { fecha: k, ingresos: 0, otrosGastos: 0, sueldos: 0, gastos: 0, utilidad: 0, lavadas: 0, extras: 0, cortesias: 0 };
+      dias[k] = { fecha: k, ingresos: 0, otrosGastos: 0, sueldos: 0, comisiones: 0, gastos: 0, utilidad: 0, lavadas: 0, extras: 0, cortesias: 0 };
       orden.push(k);
     }
     demoStore("registro", []).forEach((r) => {
@@ -1475,9 +1509,11 @@ function demoGet(action, params) {
       const [d, e] = k.split("|");
       if (dias[d] && ult[k] === "Sí") dias[d].sueldos += Number(sueldo[e]) || 0;
     });
+    const comH = comisionesDemo(params.desde, params.hasta).porDia;
     return { dias: orden.map((k) => {
       const o = dias[k];
-      o.gastos = o.otrosGastos + o.sueldos;
+      o.comisiones = Math.round((comH[k] || 0) * 100) / 100;
+      o.gastos = o.otrosGastos + o.sueldos + o.comisiones;
       o.utilidad = o.ingresos - o.gastos;
       return o;
     }) };
@@ -1506,7 +1542,7 @@ function demoGet(action, params) {
   if (action === "resumen") {
     const reg = demoGet("registro", params).registro;
     const gastos = demoStore("gastos", []);
-    const out = { ingresosEfectivo: 0, ingresosTarjeta: 0, gastosTotal: 0, gastosOtros: 0, sueldosTotal: 0, cortesias: 0, valorCortesias: 0, lavadasAuto: 0, lavadasMoto: 0, lavadasBici: 0, cambiosAceite: 0, limpiezaCadena: 0, extras: 0, canjes: 0 };
+    const out = { ingresosEfectivo: 0, ingresosTarjeta: 0, gastosTotal: 0, gastosOtros: 0, sueldosTotal: 0, comisionesTotal: 0, cortesias: 0, valorCortesias: 0, lavadasAuto: 0, lavadasMoto: 0, lavadasBici: 0, cambiosAceite: 0, limpiezaCadena: 0, extras: 0, canjes: 0 };
     reg.forEach((r) => {
       const m = Number(r["Monto cobrado"]) || 0;
       if (r["Forma de pago"] === "Efectivo") out.ingresosEfectivo += m;
@@ -1537,8 +1573,9 @@ function demoGet(action, params) {
     });
     demoGet("nomina", params).nomina.forEach((n) => {
       out.sueldosTotal += n.total;
+      out.comisionesTotal += n.comision || 0;
     });
-    out.gastosTotal = out.gastosOtros + out.sueldosTotal;
+    out.gastosTotal = out.gastosOtros + out.sueldosTotal + out.comisionesTotal;
     out.ingresosTotal = out.ingresosEfectivo + out.ingresosTarjeta;
     out.utilidad = out.ingresosTotal - out.gastosTotal;
     return out;
@@ -1553,6 +1590,7 @@ function demoGet(action, params) {
     const asis = demoStore("asistencia", []);
     const d0 = params.desde ? /* @__PURE__ */ new Date(params.desde + "T00:00:00") : null;
     const d1 = params.hasta ? /* @__PURE__ */ new Date(params.hasta + "T23:59:59") : null;
+    const comD = comisionesDemo(params.desde, params.hasta);
     const out = personal.map((p) => {
       const dias = asis.filter((a) => {
         if (a["Empleado"] !== p.empleado || a["Asistió (Sí/No)"] !== "Sí") return false;
@@ -1561,9 +1599,9 @@ function demoGet(action, params) {
         if (d1 && f > d1) return false;
         return true;
       }).length;
-      return { empleado: p.empleado, dias, sueldoDiario: p.sueldoDiario, total: dias * p.sueldoDiario, fechas: asis.filter((a) => a["Empleado"] === p.empleado && a["Asistió (Sí/No)"] === "Sí" && (!d0 || new Date(a["Fecha"]) >= d0) && (!d1 || new Date(a["Fecha"]) <= d1)).map((a) => isoDate(new Date(a["Fecha"]))) };
+      return { empleado: p.empleado, dias, sueldoDiario: p.sueldoDiario, total: dias * p.sueldoDiario, fechas: asis.filter((a) => a["Empleado"] === p.empleado && a["Asistió (Sí/No)"] === "Sí" && (!d0 || new Date(a["Fecha"]) >= d0) && (!d1 || new Date(a["Fecha"]) <= d1)).map((a) => isoDate(new Date(a["Fecha"]))), comision: Math.round(((comD.porEmp[p.empleado] || {}).total || 0) * 100) / 100, comisiones: (comD.porEmp[p.empleado] || {}).items || [] };
     });
-    return { nomina: out };
+    return { nomina: out, comisionPct: COM_PCT, comisionSinAsignar: Math.round(comD.sinAsignar * 100) / 100 };
   }
   return {};
 }
@@ -1632,7 +1670,8 @@ function demoPost(action, payload) {
       "Forma de pago": payload.formaPago,
       "Tipo (Sello/Canje)": payload.tipoSelloCanje || "",
       "Foto (link)": payload.foto || "",
-      "Comentarios": payload.comentario || ""
+      "Comentarios": payload.comentario || "",
+      "Comisión para": payload.comisionPara || ""
     });
     demoSave("registro", all);
     if (payload.placa && payload.tipoSelloCanje !== "Sin sello" && payload.tipoVehiculo !== "Bici") {
@@ -2006,7 +2045,7 @@ async function loadHoy() {
   const r = await apiGet("resumen", { desde: today, hasta: today });
   document.getElementById("hIngresos").textContent = money(r.ingresosTotal);
   const esAdm = ROLE === "admin";
-  const gastosVis = esAdm ? r.gastosTotal : r.sueldosTotal || 0;
+  const gastosVis = esAdm ? r.gastosTotal : (r.sueldosTotal || 0) + (r.comisionesTotal || 0);
   const utilVis = (r.ingresosTotal || 0) - gastosVis;
   document.getElementById("hGastos").textContent = money(gastosVis);
   document.getElementById("hGastosLab").textContent = esAdm ? "Gastos" : "Sueldos del día";
@@ -2326,6 +2365,54 @@ function extrasSeleccionados() {
   });
   return out;
 }
+
+// ---- Comisión del extra: elegir quién la gana (por defecto, todos los que asistieron hoy) ----
+let comPresentes = [], comSel = {}, comCargado = "";
+async function cargarComPresentes() {
+  const today = isoDate(/* @__PURE__ */ new Date());
+  if (comCargado === today + "|" + ROLE && comPresentes.length) return;
+  try {
+    const asis = await apiGet("asistencia", { fecha: today });
+    const ult = {};
+    (asis.asistencia || []).forEach((a) => { ult[a["Empleado"]] = a["Asistió (Sí/No)"]; });
+    comPresentes = Object.keys(ult).filter((n) => ult[n] === "Sí");
+    comCargado = today + "|" + ROLE;
+    comSel = {};
+    comPresentes.forEach((n) => { comSel[n] = true; });
+  } catch (e) { comPresentes = []; }
+}
+function comTieneExtra() {
+  const cat = chipVal("catChips");
+  return cat === "Extra" || (cat === "Lavada" && extrasSeleccionados().length > 0);
+}
+async function actualizarComisionBox() {
+  const box = document.getElementById("comisionBox");
+  if (!box) return;
+  if (!comTieneExtra()) { box.style.display = "none"; return; }
+  await cargarComPresentes();
+  if (!comTieneExtra()) { box.style.display = "none"; return; }
+  box.style.display = "block";
+  const ch = document.getElementById("comChips"), hint = document.getElementById("comHint");
+  if (!comPresentes.length) {
+    ch.innerHTML = "";
+    hint.textContent = "Nadie tiene asistencia marcada hoy. Marca la asistencia para que la comisión se asigne.";
+    return;
+  }
+  ch.innerHTML = comPresentes.map((n) => '<div class="chip' + (comSel[n] ? " sel" : "") + '" data-n="' + escH(n) + '" onclick="comToggle(this.dataset.n)">' + escH(n) + "</div>").join("");
+  const k = comPresentes.filter((n) => comSel[n]).length;
+  hint.textContent = k === 0 ? "Elige al menos uno (si no, se reparte entre todos)." : "30% se reparte en partes iguales entre " + k + (k === 1 ? " persona (solo " + comPresentes.filter((n) => comSel[n])[0] + ")" : " personas") + ".";
+}
+function comToggle(n) {
+  comSel[n] = !comSel[n];
+  actualizarComisionBox();
+}
+function comisionPara() {
+  const sel = comPresentes.filter((n) => comSel[n]);
+  if (!comPresentes.length || !sel.length || sel.length === comPresentes.length) return "";
+  return sel.join(", ");
+}
+document.addEventListener("click", () => setTimeout(actualizarComisionBox, 60));
+document.addEventListener("change", () => setTimeout(actualizarComisionBox, 60));
 function recalcMonto() {
   const cat = chipVal("catChips");
   let precio = 0;
@@ -2804,7 +2891,8 @@ async function guardarRegistro() {
     formaPago: chipVal("pagoChips"),
     tipoSelloCanje,
     foto: fotoLink,
-    comentario: esCort ? "Cortesía · " + chipVal("motivoChips") : esVariado() ? comentario : ""
+    comentario: esCort ? "Cortesía · " + chipVal("motivoChips") : esVariado() ? comentario : "",
+    comisionPara: categoria === "Extra" ? comisionPara() : ""
   };
   const r = await apiPost("addRegistro", payload);
   if (r.error) {
@@ -2824,13 +2912,15 @@ async function guardarRegistro() {
       formaPago: payload.formaPago,
       tipoSelloCanje: "",
       foto: fotoLink,
-      comentario: e.comentario
+      comentario: e.comentario,
+      comisionPara: comisionPara()
     });
     if (re.error) {
       showToast("Error en extra " + e.servicio + ": " + re.error);
       return;
     }
   }
+  comPresentes.forEach((n) => { comSel[n] = true; }); // la siguiente venta empieza con todos
   const infoWhats = { tipoSello: tipoSelloCanje, celular: payload.celular, nombre: payload.nombre, placa, tipoVehiculo };
   const infoOk = { tipoSello: tipoSelloCanje, nombre: payload.nombre, placa, servicio, tipoVehiculo, tamano, extras: extras.length, pago: payload.formaPago, total: esCort ? 0 : Number(monto), visPrev: currentCliente ? Number(currentCliente.visitas) || 0 : 0, esBasico };
   showToast(extras.length ? "¡Registrado con ".concat(extras.length, " extra").concat(extras.length > 1 ? "s" : "", "! 💧") : "¡Registrado! 💧");
@@ -3901,11 +3991,12 @@ function histRangos() {
   return { modo, a, b, pa, pb, n, off };
 }
 function tot(dias) {
-  const t = { ingresos: 0, gastos: 0, sueldos: 0, otros: 0, utilidad: 0, lavadas: 0, extras: 0, cortesias: 0 };
+  const t = { ingresos: 0, gastos: 0, sueldos: 0, comisiones: 0, otros: 0, utilidad: 0, lavadas: 0, extras: 0, cortesias: 0 };
   dias.forEach((d) => {
     t.ingresos += d.ingresos;
     t.gastos += d.gastos;
     t.sueldos += d.sueldos;
+    t.comisiones += d.comisiones || 0;
     t.otros += d.otrosGastos;
     t.lavadas += d.lavadas;
     t.extras += d.extras;
@@ -4057,6 +4148,7 @@ function renderHistResumen(T, Tp, dias, r, nomPeriodo, gastos) {
   }
   const g = {};
   if (T.sueldos > 0) g["sueldos"] = { n: "Sueldos", m: T.sueldos };
+  if (T.comisiones > 0) g["comisiones"] = { n: "Comisiones", m: T.comisiones };
   (gastos || []).forEach((x) => {
     const nom = String(x["Categoría"] || x["Concepto"] || "Otros").trim() || "Otros", k = nom.toLowerCase();
     g[k] = g[k] || { n: nom, m: 0 };
@@ -4447,7 +4539,7 @@ async function loadNomina(lunes, sabado, domingo) {
     map[n.empleado] = map[n.empleado] || {};
     map[n.empleado].dom = n;
   });
-  nomData = { map, lunes };
+  nomData = { map, lunes, sinSab: nSab.comisionSinAsignar || 0, sinDom: nDom.comisionSinAsignar || 0 };
   pintarNomina();
 }
 function cajaProdCorte(movs, caja, domKey) {
@@ -4477,7 +4569,7 @@ function corteCalc() {
   const esAdm = ROLE === "admin", ok = d.mv && Array.isArray(d.mv.movimientos);
   const bP = ok ? cajaProdCorte(d.mv.movimientos, "Bebidas", d.domKey) : null, aP = ok ? cajaProdCorte(d.mv.movimientos, "Aromatizantes", d.domKey) : null;
   const per = (r, b, a) => {
-    const util = (r.ingresosTotal || 0) - (esAdm ? r.gastosTotal || 0 : r.sueldosTotal || 0);
+    const util = (r.ingresosTotal || 0) - (esAdm ? r.gastosTotal || 0 : (r.sueldosTotal || 0) + (r.comisionesTotal || 0));
     const suma = esAdm ? util + (ok ? b.saldo + a.saldo : 0) : util + (ok ? b.ven + a.ven : 0);
     return { r, b, a, util, suma, ef: (r.ingresosEfectivo || 0) + (ok ? b.ef + a.ef : 0), tj: (r.ingresosTarjeta || 0) + (ok ? b.tj + a.tj : 0) };
   };
@@ -4495,8 +4587,8 @@ function pintarCorte() {
   html += '<div class="cxSeg"><div class="' + (corteTab === "sab" ? "sel" : "") + '" onclick="setCorteTab(\'sab\')">Lun – Sáb</div><div class="' + (corteTab === "dom" ? "sel" : "") + '" onclick="setCorteTab(\'dom\')">Domingo</div></div>';
   const chip = (t, red) => "<span" + (red ? ' class="r"' : "") + ">" + t + "</span>";
   const card = (cls, tit, tt, chips, pie) => '<div class="cxCaja ' + cls + '"><div class="top"><b>' + tit + "</b><em>" + money(tt) + '</em></div><div class="ln">' + chips + "</div>" + (pie || "") + "</div>";
-  const r = P.r, gastos = esAdm ? r.gastosTotal || 0 : r.sueldosTotal || 0;
-  let ch = chip("💵 " + money(r.ingresosEfectivo)) + chip("💳 " + money(r.ingresosTarjeta)) + chip("Sueldos −" + money(r.sueldosTotal), true);
+  const r = P.r, gastos = esAdm ? r.gastosTotal || 0 : (r.sueldosTotal || 0) + (r.comisionesTotal || 0);
+  let ch = chip("💵 " + money(r.ingresosEfectivo)) + chip("💳 " + money(r.ingresosTarjeta)) + chip("Sueldos −" + money(r.sueldosTotal), true) + (r.comisionesTotal > 0 ? chip("Comisiones −" + money(r.comisionesTotal), true) : "");
   if (esAdm) ch += chip("Otros gastos −" + money(r.gastosOtros), true);
   let pie = '<div class="pie"><span>Utilidad</span><span style="color:' + (P.util < 0 ? "#C01E1E" : "#1E8E4E") + '">' + money(P.util) + "</span></div>";
   if (esAdm) pie += '<div class="pie neu"><span>🤝 Cortesías (lavadas sin cobro)</span><span>' + (r.cortesias || 0) + " · valor " + money(r.valorCortesias) + "</span></div>";
@@ -4532,13 +4624,16 @@ function pintarNomina() {
     return;
   }
   const dom = corteTab === "dom";
-  document.getElementById("nominaHint").textContent = "Días trabajados × sueldo diario · " + (dom ? "Domingo" : "Lun – Sáb") + " (cambia con las pestañas de arriba).";
-  let total = 0;
+  document.getElementById("nominaHint").textContent = "Sueldo (días × sueldo diario) + comisiones · " + (dom ? "Domingo" : "Lun – Sáb") + " (cambia con las pestañas de arriba).";
+  let total = 0, totalCom = 0;
+  const sinAs = Number((dom ? d.sinDom : d.sinSab) || 0);
   const letras = ["L", "M", "M", "J", "V", "S"];
   box.innerHTML = names.map((n) => {
     const x = (dom ? d.map[n].dom : d.map[n].sab) || { dias: 0, total: 0, fechas: [], sueldoDiario: 0 };
-    total += x.total || 0;
+    total += (x.total || 0) + (Number(x.comision) || 0);
     const fe = x.fechas || [];
+    const cm = Number(x.comision) || 0;
+    totalCom += cm;
     let sq = "";
     if (dom) sq = '<span class="' + ((x.dias || 0) > 0 ? "on" : "") + '">D</span>';
     else for (let i = 0; i < 6; i++) {
@@ -4546,8 +4641,13 @@ function pintarNomina() {
       dt.setDate(dt.getDate() + i);
       sq += '<span class="' + (fe.indexOf(isoDate(dt)) >= 0 ? "on" : "") + '">' + letras[i] + "</span>";
     }
-    return '<div class="cxEmp"><div class="t"><b>' + escH(n) + "</b><em>" + money(x.total || 0) + '</em></div><div class="cxDays">' + sq + "</div><small>" + (x.dias || 0) + " día" + (x.dias === 1 ? "" : "s") + " × " + money(x.sueldoDiario || 0) + "</small></div>";
-  }).join("") + '<div class="cxTot neg" style="margin:0;"><b>Total a pagar</b><em>' + money(total) + "</em></div>";
+    const pagar = (x.total || 0) + cm;
+    const det = (x.comisiones || []).map((it) => {
+      const dd = new Date(it.fecha + "T00:00:00");
+      return "<div>" + ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"][dd.getDay()] + " " + dd.getDate() + " · " + escH(it.servicio || "Extra") + (it.placa ? " (" + escH(it.placa) + ")" : "") + " · " + money(it.monto) + " → <b>" + money(it.parte) + "</b>" + (it.entre > 1 ? " (entre " + it.entre + ")" : "") + "</div>";
+    }).join("");
+    return '<div class="cxEmp"><div class="t"><b>' + escH(n) + "</b><em>" + money(pagar) + '</em></div><div class="cxDays">' + sq + "</div><small>Sueldo: " + (x.dias || 0) + " día" + (x.dias === 1 ? "" : "s") + " × " + money(x.sueldoDiario || 0) + " = " + money(x.total || 0) + "</small>" + (cm > 0 ? '<small style="color:#1E8E4E;font-weight:700;">+ Comisiones: ' + money(cm) + "</small>" : "") + (det ? '<details class="cxDet"><summary>Ver comisiones</summary>' + det + "</details>" : "") + "</div>";
+  }).join("") + (sinAs > 0 ? '<div class="hint" style="margin:6px 0;">⚠️ ' + money(sinAs) + " de comisión de días sin asistencia registrada (no se asignó a nadie). Marca la asistencia de esos días.</div>" : "") + '<div class="cxTot neg" style="margin:0;"><b>Total a pagar</b><em>' + money(total) + "</em></div>" + (totalCom > 0 ? '<div class="hint" style="margin:4px 0 0;">Incluye ' + money(totalCom) + " de comisiones (30% de los servicios extra, repartido entre quienes trabajaron ese día).</div>" : "");
 }
 function enviarCorteWa() {
   const C = corteCalc();
@@ -4566,7 +4666,7 @@ function enviarCorteWa() {
   }
   let nom = 0;
   if (nomData) Object.keys(nomData.map).forEach((n) => {
-    nom += ((nomData.map[n].sab || {}).total || 0) + ((nomData.map[n].dom || {}).total || 0);
+    nom += ((nomData.map[n].sab || {}).total || 0) + ((nomData.map[n].dom || {}).total || 0) + ((nomData.map[n].sab || {}).comision || 0) + ((nomData.map[n].dom || {}).comision || 0);
   });
   const txt = ["🧽 *Corte El Ciruelo*", document.getElementById("corteSemanaTxt").textContent, "💵 Efectivo: " + money(ef), "💳 Tarjeta: " + money(tj), "🧽 Autolavado: " + money(aut), "🍺 Bebidas: " + money(beb), "🌸 Aromatizantes: " + money(aro), "👷 Nómina: " + money(nom), "➕ Suma 3 cajas: " + money(suma)].join("\n");
   window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank");
@@ -4786,6 +4886,7 @@ function rentCalcMes(ctx, y, m) {
   const reg = ctx.reg.filter((r) => r._k === key);
   const gas = ctx.gas.filter((g) => g._k === key);
   const sueldos = ((ctx.hist && ctx.hist.dias) || []).filter((d) => String(d.fecha).indexOf(key) === 0).reduce((a, d) => a + (Number(d.sueldos) || 0), 0);
+  const comis = ((ctx.hist && ctx.hist.dias) || []).filter((d) => String(d.fecha).indexOf(key) === 0).reduce((a, d) => a + (Number(d.comisiones) || 0), 0);
   const ingresos = reg.reduce((a, r) => a + (Number(r["Monto cobrado"]) || 0), 0);
   const lavados = reg.filter((r) => r["Categoría"] === "Lavada").length;
   const cobrados = reg.filter((r) => (Number(r["Monto cobrado"]) || 0) > 0).length;
@@ -4810,7 +4911,7 @@ function rentCalcMes(ctx, y, m) {
   const rentaEst = cRenta !== null && rentaReal === 0 ? cRenta * frac : 0;
   const aguaEst = cAgua !== null ? cAgua / 12 * frac : 0;
   const fijos = fijoReal + sueldos + rentaEst;
-  const variables = varReal + aguaEst;
+  const variables = varReal + aguaEst + comis;
   const equipo = cApartado !== null ? cApartado * frac : equipoReal;
   const miSueldo = cSueldo !== null ? cSueldo * frac : null;
   const utilNeg = ingresos - fijos - variables - equipo - sinClas;
@@ -4905,7 +5006,7 @@ function rentCalcMes(ctx, y, m) {
   return {
     key, y, m, label: RENT_MESES[m - 1] + " " + y, corto: rentMesCorto(y, m), parcial, frac, diasMes,
     ingresos, lavados, nServicios: reg.length, ticket: cobrados > 0 ? ingresos / cobrados : null,
-    sueldos, rentaEst, fijoReal, fijos, variables, varReal, aguaEst, equipo, equipoReal, sinClas, sinClasN, miSueldo, utilNeg, utilReal,
+    sueldos, comis, rentaEst, fijoReal, fijos, variables, varReal, aguaEst, equipo, equipoReal, sinClas, sinClasN, miSueldo, utilNeg, utilReal,
     cortesias: { n: cortes.length, ins: cortes.reduce((a, x) => a + (x.c || 0), 0) },
     canjes: { n: canjes.length, ins: canjes.reduce((a, x) => a + (x.c || 0), 0) },
     servicios, mo, hayInsumos, med,
@@ -4989,6 +5090,7 @@ function rentRender(R, meses) {
   if (R.rentaEst) h += '<div class="rent-row sub"><span>Renta (estimada)</span><span>' + neg(R.rentaEst) + "</span></div>";
   if (R.fijoReal) h += '<div class="rent-row sub"><span>Otros fijos registrados</span><span>' + neg(R.fijoReal) + "</span></div>";
   h += '<div class="rent-row"><span>Gastos variables</span><span class="v">' + neg(R.variables) + "</span></div>";
+  if (R.comis) h += '<div class="rent-row sub"><span>Comisiones del personal (30% de extras)</span><span>' + neg(R.comis) + "</span></div>";
   if (R.aguaEst) h += '<div class="rent-row sub"><span>Agua (anual ÷ 12)</span><span>' + neg(R.aguaEst) + "</span></div>";
   if (R.sinClasN) h += '<div class="rent-row"><span>Gastos sin clasificar</span><span class="v">' + neg(R.sinClas) + "</span></div>";
   h += '<div class="rent-row"><span>Apartado equipo</span><span class="v">' + neg(R.equipo) + "</span></div>";
