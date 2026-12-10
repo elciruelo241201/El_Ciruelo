@@ -1452,6 +1452,7 @@ function demoGet(action, params) {
   if (action === "insumos") return { insumos: demoStore("insumos", []).map((x, i) => Object.assign({ row: i + 2 }, x)) };
   if (action === "catalogo") return demoStore("catalogo", DEMO.catalogo);
   const COM_PCT = 30;
+  const COM_DESDE = "2026-12-10";
   const comisionesDemo = (desde, hasta) => {
     const z = (n) => String(n).padStart(2, "0");
     const key = (d) => d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate());
@@ -1467,7 +1468,9 @@ function demoGet(action, params) {
       const monto = Number(r["Monto cobrado"]) || 0;
       if (monto <= 0) return;
       const elegidos = String(r["Comisión para"] || "").split(",").map((s) => s.trim()).filter(Boolean);
-      const k = key(f), com = monto * COM_PCT / 100, ps = elegidos.length ? elegidos : pres[k] || [];
+      const k = key(f);
+      if (k < COM_DESDE) return;
+      const com = monto * COM_PCT / 100, ps = elegidos.length ? elegidos : pres[k] || [];
       if (!ps.length) { sinAsignar += com; return; }
       porDia[k] = (porDia[k] || 0) + com;
       ps.forEach((e) => {
