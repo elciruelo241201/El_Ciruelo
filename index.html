@@ -391,6 +391,7 @@ details.card[open] summary{margin-bottom:10px;}
 .barra-reg .tot small{display:block;font-size:11px;font-weight:800;color:var(--ink-soft);}
 .barra-reg .tot b{font-family:'Baloo 2',sans-serif;font-size:26px;color:var(--ink);line-height:1;}
 .barra-reg button{flex:1;margin:0;border:0;border-radius:14px;background:var(--agua);color:#fff;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:17px;padding:12px;box-shadow:0 4px 0 #06647A;cursor:pointer;}
+.barra-reg button.guardando,#regGuardarBtn.guardando{background:#9AA5AB !important;box-shadow:0 4px 0 #6F7A80 !important;color:#fff;cursor:not-allowed;pointer-events:none;}
 .barra-reg button:active{transform:translateY(2px);box-shadow:0 2px 0 #06647A;}
 .barra-reg.canje{border-top-color:#E6A800;}
 .barra-reg.canje .tot b{color:#8A5A00;}
@@ -1155,6 +1156,10 @@ details.card[open] summary{margin-bottom:10px;}
       <input id="ajComentarios" type="text">
       <button class="primary" onclick="guardarAjuste()">Guardar cambios</button>
       <button class="secondary" onclick="volverAjusteLista()">Cancelar</button>
+      <div>
+        <button class="secondary" id="btnBorrarReg" style="color:#C01E1E;border-color:#C01E1E;margin-top:14px;" onclick="borrarRegistroForm()">🗑️ Eliminar este registro</button>
+        <div class="hint">Úsalo si se registró doble o por error. Se quita de ingresos, sellos y comisiones. No se puede deshacer.</div>
+      </div>
     </div>
   </div>
 </div>
@@ -1714,11 +1719,14 @@ function demoPost(action, payload) {
     demoSave("gastos", all);
     return { ok: true };
   }
-  if (action === "updateRegistro") {
+  if (action === "updateRegistro" || action === "deleteRegistro") {
     const all = demoStore("registro", []);
     const row = all[payload.row - 2];
     if (!row) return { error: "registro no encontrado" };
-    Object.assign(row, payload.campos);
+    if (action === "deleteRegistro") {
+      if (String(row["Placa"] || "") !== String(payload.placaActual || "") || String(row["Paquete / Servicio"] || "") !== String(payload.servicioActual || "") || Number(row["Monto cobrado"]) !== Number(payload.montoActual)) return { error: "Ese registro cambió. Actualiza la pantalla e inténtalo de nuevo." };
+      all.splice(payload.row - 2, 1);
+    } else Object.assign(row, payload.campos);
     demoSave("registro", all);
     const porPlaca = {};
     all.forEach((r) => {
@@ -2716,6 +2724,7 @@ function actualizarBarra() {
   } catch (e) {
   }
   bar.classList.toggle("canje", !!canje);
+  if (guardandoReg) return;
   document.getElementById("barBtn").textContent = canje ? "Guardar canje" : cort ? "Guardar cortesía" : "Guardar registro";
 }
 (function () {
@@ -2760,7 +2769,35 @@ function mostrarConfirmacion(i) {
   actualizarBarra();
   window.scrollTo(0, 0);
 }
+let guardandoReg = false;
+function marcarGuardando(on) {
+  guardandoReg = on;
+  ["barBtn", "regGuardarBtn"].forEach((id) => {
+    const b = document.getElementById(id);
+    if (!b) return;
+    b.disabled = on;
+    b.classList.toggle("guardando", on);
+    if (on) b.textContent = "⏳ Guardando… espera un momento";
+  });
+  if (!on) actualizarBarra();
+  if (!on) {
+    const b2 = document.getElementById("regGuardarBtn");
+    if (b2) b2.textContent = "Guardar registro";
+  }
+}
 async function guardarRegistro() {
+  if (guardandoReg) {
+    showToast("Ya se está guardando, espera un momento ⏳");
+    return;
+  }
+  marcarGuardando(true);
+  try {
+    await guardarRegistroInner();
+  } finally {
+    marcarGuardando(false);
+  }
+}
+async function guardarRegistroInner() {
   const categoria = chipVal("catChips");
   let tipoVehiculo = "", tamano = "", servicio = "";
   if (categoria === "Lavada") {
@@ -3799,8 +3836,54 @@ async function cargarAjusteLista() {
   box.innerHTML = ajusteLista.length ? ajusteLista.map((x, i) => {
     const f = new Date(x["Fecha y hora"]);
     const hora = isNaN(f) ? "" : f.toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" });
-    return '<div class="list-row"><span>'.concat(hora, " · ").concat(x["Placa"] || "s/placa", " · ").concat(x["Paquete / Servicio"] || "", " · ").concat(money(x["Monto cobrado"]), '</span><button class="chip" onclick="editarRegistro(').concat(i, ')">Editar</button></div>');
+    return '<div class="list-row"><span>'.concat(hora, " · ").concat(x["Placa"] || "s/placa", " · ").concat(x["Paquete / Servicio"] || "", " · ").concat(money(x["Monto cobrado"]), '</span><button class="chip" onclick="editarRegistro(').concat(i, ')">Editar</button><button class="chip" onclick="borrarRegistroLista(').concat(i, ', this)">🗑️</button></div>');
   }).join("") : '<div class="empty">No hay registros ese día.</div>';
+}
+
+let borrarRegTimer = null;
+async function eliminarRegistroObj(x) {
+  const r = await apiPost("deleteRegistro", { row: x._row, placaActual: x["Placa"] || "", servicioActual: x["Paquete / Servicio"] || "", montoActual: Number(x["Monto cobrado"]) || 0 });
+  if (r.error) {
+    showToast("Error: " + r.error);
+    return false;
+  }
+  showToast("Registro eliminado ✓");
+  return true;
+}
+async function borrarRegistroForm() {
+  if (!ajusteActual) return;
+  const b = document.getElementById("btnBorrarReg");
+  if (!b.dataset.sure) {
+    b.dataset.sure = "1";
+    b.textContent = "⚠️ Toca de nuevo para eliminar (" + (ajusteActual["Placa"] || "s/placa") + " · " + money(ajusteActual["Monto cobrado"]) + ")";
+    clearTimeout(borrarRegTimer);
+    borrarRegTimer = setTimeout(() => { b.dataset.sure = ""; b.textContent = "🗑️ Eliminar este registro"; }, 5000);
+    return;
+  }
+  clearTimeout(borrarRegTimer);
+  b.dataset.sure = "";
+  b.textContent = "🗑️ Eliminar este registro";
+  if (await eliminarRegistroObj(ajusteActual)) {
+    ajusteActual = null;
+    volverAjusteLista();
+    await cargarAjusteLista();
+    loadHoy();
+  }
+}
+async function borrarRegistroLista(i, btn) {
+  const x = ajusteLista[i];
+  if (!x) return;
+  if (!btn.dataset.sure) {
+    btn.dataset.sure = "1";
+    btn.textContent = "¿Seguro?";
+    btn.style.color = "#C01E1E";
+    setTimeout(() => { if (btn.isConnected) { btn.dataset.sure = ""; btn.textContent = "🗑️"; btn.style.color = ""; } }, 4000);
+    return;
+  }
+  if (await eliminarRegistroObj(x)) {
+    await cargarAjusteLista();
+    loadHoy();
+  }
 }
 async function editarRegistro(i) {
   const x = ajusteLista[i];
